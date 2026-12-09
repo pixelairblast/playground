@@ -31,6 +31,7 @@
       resize: vertical;
       border: 1px solid #ccc;
       border-radius: 8px;
+      font-family: Arial, sans-serif;
     }
 
     button {
@@ -45,9 +46,15 @@
       cursor: pointer;
     }
 
+    button:disabled {
+      background: #888;
+      cursor: wait;
+    }
+
     #status {
       margin-top: 15px;
       font-size: 14px;
+      min-height: 18px;
     }
   </style>
 </head>
@@ -61,32 +68,79 @@
     <textarea
       id="message"
       placeholder="Write something here..."
-      maxlength="2000">
-    </textarea>
+      maxlength="2000"></textarea>
 
-    <button onclick="sendMessage()">Send</button>
+    <button id="sendButton" onclick="sendMessage()">Send</button>
 
-    <p id="status"></p>
+    <p id="status" role="status" aria-live="polite"></p>
   </div>
 
+  <!-- Supabase JavaScript library -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <script>
-    function sendMessage() {
-      const message =
-        document.getElementById("message").value.trim();
+    // Supabase connection
+    const SUPABASE_URL =
+      'https://ceujkyshhkpdjwwufxaw.supabase.co';
+
+    const SUPABASE_KEY =
+      'sb_publishable_74oEQ-aUWfnX8HJpkN5Baw_E_H2zJ7l';
+
+    const db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    // Send message to database
+    async function sendMessage() {
+      const messageBox =
+        document.getElementById('message');
 
       const status =
-        document.getElementById("status");
+        document.getElementById('status');
+
+      const sendButton =
+        document.getElementById('sendButton');
+
+      const message = messageBox.value.trim();
 
       if (!message) {
-        status.textContent = "Please write something first.";
+        status.textContent = 'Please write something first.';
         return;
       }
 
-      // DATABASE INTEGRATION WILL GO HERE LATER.
-      // For now, nothing is transmitted or stored.
+      if (message.length > 2000) {
+        status.textContent = 'Message is too long.';
+        return;
+      }
 
-      status.textContent =
-        "Demo only: message has not been sent or saved.";
+      sendButton.disabled = true;
+      status.textContent = 'Sending...';
+
+      try {
+        const { error } = await db
+          .from('messages')
+          .insert({
+            message: message
+          });
+
+        if (error) {
+          console.error('Supabase error:', error);
+          status.textContent =
+            'Message could not be sent. Please try again.';
+          return;
+        }
+
+        messageBox.value = '';
+        status.textContent = 'Message sent successfully.';
+
+      } catch (error) {
+        console.error('Connection error:', error);
+        status.textContent =
+          'Connection problem. Please try again.';
+      } finally {
+        sendButton.disabled = false;
+      }
     }
   </script>
 
