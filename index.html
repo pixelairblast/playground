@@ -4,82 +4,403 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Playground</title>
+
+  <title>Airblast Adventure</title>
+
+  <!-- Retro pixel font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f4f5f7;
-      margin: 0;
-      padding: 25px;
+    * {
+      box-sizing: border-box;
     }
 
-    .container {
-      max-width: 500px;
-      margin: 50px auto;
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px;
+      font-family: 'Nunito', Arial, sans-serif;
+      background: #79c9ed;
+      color: #233d50;
+      overflow-x: hidden;
+    }
+
+    /* Main game world */
+
+    .game-world {
+      position: relative;
+      max-width: 760px;
+      min-height: 780px;
+      margin: 20px auto;
+      padding: 30px 20px 90px;
+      overflow: hidden;
+      background:
+        linear-gradient(
+          to bottom,
+          #68c3ee 0%,
+          #a9e5f7 62%,
+          #d5f2f5 100%
+        );
+      border: 5px solid #ffffff;
+      box-shadow: 0 8px 0 #347b9e;
+    }
+
+    /* Sun */
+
+    .sun {
+      position: absolute;
+      top: 55px;
+      right: 65px;
+      width: 65px;
+      height: 65px;
+      background: #ffdf70;
+      box-shadow:
+        0 -12px #ffdf70,
+        0 12px #ffdf70,
+        12px 0 #ffdf70,
+        -12px 0 #ffdf70;
+      z-index: 0;
+    }
+
+    /* Pixel clouds */
+
+    .cloud {
+      position: absolute;
+      width: 90px;
+      height: 25px;
       background: white;
+      box-shadow:
+        20px -15px white,
+        40px 0 white,
+        60px -10px white;
+      opacity: 0.95;
+      z-index: 0;
+    }
+
+    .cloud-one {
+      top: 125px;
+      left: 45px;
+    }
+
+    .cloud-two {
+      top: 245px;
+      right: 75px;
+      transform: scale(0.7);
+    }
+
+    /* Header */
+
+    header {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      margin-bottom: 45px;
+    }
+
+    .game-label {
+      display: inline-block;
+      padding: 9px 12px;
+      margin-bottom: 18px;
+      background: #ffffff;
+      border: 3px solid #263f56;
+      box-shadow: 4px 4px 0 #263f56;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: #347b9e;
+    }
+
+    h1 {
+      margin: 10px 0;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(23px, 6vw, 42px);
+      line-height: 1.5;
+      color: #ffffff;
+      text-shadow:
+        4px 4px 0 #23658b,
+        7px 7px 0 #174b70;
+    }
+
+    .subtitle {
+      margin-top: 15px;
+      font-size: 17px;
+      font-weight: 800;
+      color: #235572;
+    }
+
+    /* Floating platforms */
+
+    .platform {
+      position: absolute;
+      height: 17px;
+      background: #69c653;
+      border-top: 6px solid #a0e66a;
+      box-shadow: 0 7px 0 #347d42;
+      z-index: 1;
+    }
+
+    .platform-one {
+      width: 145px;
+      left: -15px;
+      top: 350px;
+    }
+
+    .platform-two {
+      width: 120px;
+      right: -10px;
+      top: 430px;
+    }
+
+    /* Main message panel */
+
+    .message-panel {
+      position: relative;
+      z-index: 3;
+      max-width: 490px;
+      margin: 55px auto 0;
       padding: 25px;
-      border-radius: 12px;
+      background: #fff9df;
+      border: 5px solid #34516a;
+      box-shadow:
+        8px 8px 0 rgba(32, 77, 103, 0.35);
+    }
+
+    .panel-heading {
+      margin: 0 0 17px;
+      text-align: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 14px;
+      line-height: 1.8;
+      color: #34516a;
+    }
+
+    .panel-description {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.6;
+      color: #536b79;
+      margin-bottom: 20px;
     }
 
     textarea {
+      display: block;
       width: 100%;
-      height: 160px;
-      box-sizing: border-box;
-      padding: 12px;
-      font-size: 16px;
+      min-height: 155px;
+      padding: 15px;
       resize: vertical;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      font-family: Arial, sans-serif;
+      border: 3px solid #8ba6ae;
+      border-radius: 0;
+      background: #ffffff;
+      color: #263f56;
+      font-family: 'Nunito', Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.5;
+      outline: none;
     }
 
-    button {
+    textarea:focus {
+      border-color: #3e9d64;
+      box-shadow: 0 0 0 3px #b9e9c6;
+    }
+
+    textarea::placeholder {
+      color: #a2afb4;
+    }
+
+    .button {
       width: 100%;
-      padding: 14px;
-      margin-top: 15px;
-      border: none;
-      border-radius: 8px;
-      background: #333;
+      margin-top: 20px;
+      padding: 18px 12px;
+      border: 4px solid #286b39;
+      border-radius: 0;
+      background: #58bd58;
+      box-shadow: 0 6px 0 #286b39;
       color: white;
+      font-family: 'Press Start 2P', monospace;
       font-size: 16px;
       cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
     }
 
-    button:disabled {
-      background: #888;
+    .button:hover:not(:disabled) {
+      background: #70d66d;
+    }
+
+    .button:active:not(:disabled) {
+      transform: translateY(5px);
+      box-shadow: 0 1px 0 #286b39;
+    }
+
+    .button:disabled {
+      opacity: 0.65;
       cursor: wait;
     }
 
+    .button-hint {
+      margin: 15px 0 0;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #657b80;
+    }
+
     #status {
-      margin-top: 15px;
+      min-height: 22px;
+      margin: 16px 0 0;
+      text-align: center;
       font-size: 14px;
-      min-height: 18px;
+      font-weight: 800;
+      color: #347d42;
+    }
+
+    /* Bottom landscape */
+
+    .landscape {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 95px;
+      background: #66bd50;
+      border-top: 12px solid #9be16b;
+      box-shadow: inset 0 12px 0 #4c9d43;
+      z-index: 1;
+    }
+
+    .landscape::before {
+      content: "";
+      position: absolute;
+      top: 25px;
+      left: 0;
+      width: 100%;
+      height: 15px;
+      background: #4a9c43;
+      opacity: 0.7;
+    }
+
+    .footer {
+      position: relative;
+      z-index: 3;
+      margin-top: 55px;
+      text-align: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 8px;
+      line-height: 2;
+      color: #ffffff;
+      text-shadow: 2px 2px #347b9e;
+    }
+
+    /* Small screens */
+
+    @media (max-width: 520px) {
+      body {
+        padding: 10px;
+      }
+
+      .game-world {
+        margin: 5px auto;
+        padding: 25px 14px 90px;
+        min-height: 760px;
+      }
+
+      .message-panel {
+        margin-top: 40px;
+        padding: 18px;
+      }
+
+      .panel-heading {
+        font-size: 11px;
+      }
+
+      .button {
+        font-size: 13px;
+      }
+
+      .sun {
+        right: 35px;
+        transform: scale(0.7);
+      }
     }
   </style>
 </head>
 
 <body>
 
-  <div class="container">
-    <h2>Playground</h2>
-    <p>Write a message below.</p>
+  <main class="game-world">
 
-    <textarea
-      id="message"
-      placeholder="Write something here..."
-      maxlength="2000"></textarea>
+    <div class="sun"></div>
+    <div class="cloud cloud-one"></div>
+    <div class="cloud cloud-two"></div>
 
-    <button id="sendButton" onclick="sendMessage()">Send</button>
+    <div class="platform platform-one"></div>
+    <div class="platform platform-two"></div>
 
-    <p id="status" role="status" aria-live="polite"></p>
-  </div>
+    <header>
+      <div class="game-label">PIXEL WORLD</div>
 
-  <!-- Supabase JavaScript library -->
+      <h1>AIRBLAST</h1>
+
+      <p class="subtitle">
+        Jump into your next adventure!
+      </p>
+    </header>
+
+    <section class="message-panel">
+
+      <h2 class="panel-heading">
+        MESSAGE STATION
+      </h2>
+
+      <p class="panel-description">
+        Got something to share? Write your message below.
+        When you're ready, press RUN.
+      </p>
+
+      <textarea
+        id="message"
+        placeholder="Write your message here..."
+        maxlength="2000"
+        aria-label="Your message"
+      ></textarea>
+
+      <button
+        class="button"
+        id="sendButton"
+        onclick="sendMessage()"
+      >
+        ▶ RUN
+      </button>
+
+      <p class="button-hint">
+        RUN sends your message.
+      </p>
+
+      <p
+        id="status"
+        role="status"
+        aria-live="polite"
+      ></p>
+
+    </section>
+
+    <div class="footer">
+      JUMP • EXPLORE • HAVE FUN
+    </div>
+
+    <div class="landscape"></div>
+
+  </main>
+
+  <!-- Supabase library -->
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <script>
+
     // Supabase connection
+
     const SUPABASE_URL =
       'https://ceujkyshhkpdjwwufxaw.supabase.co';
 
@@ -91,8 +412,11 @@
       SUPABASE_KEY
     );
 
-    // Send message to database
+
+    // Submit a message
+
     async function sendMessage() {
+
       const messageBox =
         document.getElementById('message');
 
@@ -105,19 +429,16 @@
       const message = messageBox.value.trim();
 
       if (!message) {
-        status.textContent = 'Please write something first.';
-        return;
-      }
-
-      if (message.length > 2000) {
-        status.textContent = 'Message is too long.';
+        status.textContent =
+          'Write something before you run!';
         return;
       }
 
       sendButton.disabled = true;
-      status.textContent = 'Sending...';
+      status.textContent = 'Sending message...';
 
       try {
+
         const { error } = await db
           .from('messages')
           .insert({
@@ -126,22 +447,32 @@
 
         if (error) {
           console.error('Supabase error:', error);
+
           status.textContent =
-            'Message could not be sent. Please try again.';
+            'Something went wrong. Please try again.';
+
           return;
         }
 
         messageBox.value = '';
-        status.textContent = 'Message sent successfully.';
+
+        status.textContent =
+          '✓ Message delivered successfully!';
 
       } catch (error) {
+
         console.error('Connection error:', error);
+
         status.textContent =
           'Connection problem. Please try again.';
+
       } finally {
+
         sendButton.disabled = false;
+
       }
     }
+
   </script>
 
 </body>
